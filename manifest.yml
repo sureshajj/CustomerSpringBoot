@@ -1,0 +1,59 @@
+applications:
+- name: customer-service
+  path: target/customer-service-1.0.0.jar
+  memory: 512M
+  disk_quota: 1G
+  instances: 1
+  buildpack: java_buildpack_offline
+  
+  # Health check configuration
+  health-check-type: http
+  health-check-http-endpoint: /api/customers/health
+  health-check-interval: 30
+  timeout: 180
+  
+  # Environment variables for Spring Boot
+  env:
+    JAVA_OPTS: "-XX:+UseG1GC -XX:+UseStringDeduplication -Dserver.tomcat.threads.max=200"
+    spring_profiles_active: h2
+    spring_jpa_hibernate_ddl_auto: create-drop
+    logging_level_root: INFO
+    logging_level_com_microservice_customer: DEBUG
+  
+  # Services binding (uncomment when PostgreSQL is available)
+  # services:
+  # - customer-db-postgres
+  
+  # Route configuration
+  routes:
+  - route: customer-service.apps.example.com
+  
+  # Startup/shutdown configuration
+  no-route: false
+  random-route: false
+
+# For PostgreSQL integration (optional - uncomment when ready)
+# ---
+# applications:
+# - name: customer-service-postgres
+#   path: target/customer-service-1.0.0.jar
+#   memory: 768M
+#   disk_quota: 1G
+#   instances: 2
+#   buildpack: java_buildpack_offline
+#   
+#   health-check-type: http
+#   health-check-http-endpoint: /api/customers/health
+#   
+#   env:
+#     JAVA_OPTS: "-XX:+UseG1GC -XX:+UseStringDeduplication -Dserver.tomcat.threads.max=200"
+#     spring_profiles_active: postgres
+#     spring_jpa_hibernate_ddl_auto: update
+#     logging_level_root: INFO
+#     logging_level_com_microservice_customer: DEBUG
+#   
+#   services:
+#   - customer-db-postgres
+#   
+#   routes:
+#   - route: customer-service-prod.apps.example.com
